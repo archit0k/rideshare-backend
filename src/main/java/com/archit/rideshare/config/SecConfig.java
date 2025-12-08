@@ -31,8 +31,8 @@ public class SecConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/v1/driver/**").hasAuthority("ROLE_DRIVER")
-                        .requestMatchers("/api/v1/user/**").hasAuthority("ROLE_USER")
+                        // .requestMatchers("/api/v1/driver/**").hasAuthority("ROLE_DRIVER")
+                        // .requestMatchers("/api/v1/user/**").hasAuthority("ROLE_USER")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

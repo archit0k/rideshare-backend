@@ -28,13 +28,24 @@ public class AuthService {
             throw new RuntimeException("username already exists");
         }
 
+        String role = req.getRole();
+        if (role == null || role.isBlank()) {
+            throw new RuntimeException("role required");
+        }
+
+        role = role.trim().toUpperCase();
+        if (!role.startsWith("ROLE_")) {
+            role = "ROLE_" + role;
+        }
+
         User u = new User();
         u.setUname(req.getUname());
         u.setPwd(pwdEnc.encode(req.getPwd()));
-        u.setRole(req.getRole());
+        u.setRole(role);
 
         usrRepo.save(u);
     }
+
 
     public AuthRes login(LoginReq req) {
         User u = usrRepo.findByUname(req.getUname())
