@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import com.archit.rideshare.dto.AuthRes;
 import com.archit.rideshare.dto.LoginReq;
 import com.archit.rideshare.dto.RegReq;
+import com.archit.rideshare.exception.BadRequestException;
+import com.archit.rideshare.exception.NotFoundException;
 import com.archit.rideshare.model.User;
 import com.archit.rideshare.repository.UserRepo;
 import com.archit.rideshare.util.JwtUtil;
@@ -25,12 +27,12 @@ public class AuthService {
 
     public void register(RegReq req) {
         if (usrRepo.existsByUname(req.getUname())) {
-            throw new RuntimeException("username already exists");
+            throw new BadRequestException("username already exists");
         }
 
         String role = req.getRole();
         if (role == null || role.isBlank()) {
-            throw new RuntimeException("role required");
+            throw new BadRequestException("role required");
         }
 
         role = role.trim().toUpperCase();
@@ -49,10 +51,10 @@ public class AuthService {
 
     public AuthRes login(LoginReq req) {
         User u = usrRepo.findByUname(req.getUname())
-                .orElseThrow(() -> new RuntimeException("invalid creds"));
+                .orElseThrow(() -> new NotFoundException("invalid creds"));
 
         if (!pwdEnc.matches(req.getPwd(), u.getPwd())) {
-            throw new RuntimeException("invalid creds");
+            throw new BadRequestException("invalid creds");
         }
 
         String token = jwtUtil.genToken(u.getUname(), u.getRole());

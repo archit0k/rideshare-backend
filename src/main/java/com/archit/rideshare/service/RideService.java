@@ -8,6 +8,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.archit.rideshare.dto.RideReq;
+import com.archit.rideshare.exception.BadRequestException;
+import com.archit.rideshare.exception.NotFoundException;
 import com.archit.rideshare.model.Ride;
 import com.archit.rideshare.model.User;
 import com.archit.rideshare.repository.RideRepo;
@@ -27,7 +29,7 @@ public class RideService {
     private String curUname() {
         Authentication a = SecurityContextHolder.getContext().getAuthentication();
         if (a == null) {
-            throw new RuntimeException("no auth");
+            throw new BadRequestException("no auth");
         }
         return a.getName();
     }
@@ -35,7 +37,7 @@ public class RideService {
     private User curUser() {
         String uname = curUname();
         return usrRepo.findByUname(uname)
-                .orElseThrow(() -> new RuntimeException("user not found"));
+                .orElseThrow(() -> new NotFoundException("user not found"));
     }
 
     public Ride createRide(RideReq req) {
@@ -65,10 +67,10 @@ public class RideService {
         User drv = curUser();
 
         Ride r = rideRepo.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("ride not found"));
+                .orElseThrow(() -> new NotFoundException("ride not found"));
 
         if (!"REQUESTED".equals(r.getSts())) {
-            throw new RuntimeException("ride not in requested state");
+            throw new BadRequestException("ride not in requested state");
         }
 
         r.setDriverId(drv.getId());
@@ -79,10 +81,10 @@ public class RideService {
 
     public Ride completeRide(String rideId) {
         Ride r = rideRepo.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("ride not found"));
+                .orElseThrow(() -> new NotFoundException("ride not found"));
 
         if (!"ACCEPTED".equals(r.getSts())) {
-            throw new RuntimeException("ride not in accepted state");
+            throw new BadRequestException("ride not in accepted state");
         }
 
         r.setSts("COMPLETED");

@@ -31,8 +31,17 @@ public class SecConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        // .requestMatchers("/api/v1/driver/**").hasAuthority("ROLE_DRIVER")
-                        // .requestMatchers("/api/v1/user/**").hasAuthority("ROLE_USER")
+                        .requestMatchers("/api/debug/**").permitAll() // temp
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/rides")
+                            .hasAuthority("ROLE_USER")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/user/rides")
+                            .hasAuthority("ROLE_USER")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/driver/rides/requests")
+                            .hasAuthority("ROLE_DRIVER")
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/driver/rides/*/accept")
+                            .hasAuthority("ROLE_DRIVER")
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/rides/*/complete")
+                            .hasAnyAuthority("ROLE_USER", "ROLE_DRIVER")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
